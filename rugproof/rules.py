@@ -88,6 +88,20 @@ def set_number(key, value):
 _orig = {}
 
 
+def _program_owned(addr):
+    """True for an address no person can hold a key to (off the ed25519 curve = a program's vault, like a launchpad's
+    bonding curve). Those are never counted as a holder."""
+    try:
+        from nacl.bindings import crypto_core_ed25519_is_valid_point
+        A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+        n = 0
+        for ch in addr:
+            n = n * 58 + A.index(ch)
+        return not crypto_core_ed25519_is_valid_point(n.to_bytes(32, "big"))
+    except Exception:
+        return False
+
+
 def apply():
     """Wraps token_check so every check run in THIS process sees your changes. Safe to call again."""
     from . import token_check as T
@@ -111,7 +125,7 @@ def apply():
 
         def real_holders(c, n=20):
             trusted = load()["trusted_wallets"]
-            return [h for h in _orig["real_holders"](c, n) if h["owner"] not in trusted]
+            return [h for h in _orig["real_holders"](c, n) if h["owner"] not in trusted and not _program_owned(h["owner"])]
         T.blocklist, T._real_holders = blocklist, real_holders
         T.RUNNERS["scam_links"] = run_scam_links
     r = load()
