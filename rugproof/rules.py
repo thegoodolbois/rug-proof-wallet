@@ -207,6 +207,8 @@ def run_scam_links(c):
         _RUGGERS.pop(c["mint"], None)
     lines.append("  ⚠ Scam-linked wallets near the top - tiny bags of rug-dev coins, be careful." if devs or len(small) >= need
                  else "  No strong scam links among the top holders.")
+    if ruggers and "No strong scam links" in lines[-1]:
+        lines[-1] = "  ⛔ Likely ruggers near the top - ditch."
     return "\n".join(lines)
 
 
