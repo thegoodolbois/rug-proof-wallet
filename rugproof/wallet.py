@@ -267,6 +267,9 @@ def check_token(mint, why_now):
             rec = _last_council(mint)
             if rec.get("hard"):
                 return ditch(mint, name, _why(mint, txt), "tool check")
+            rg = RU.likely_ruggers(mint)
+            if rg:
+                return ditch(mint, name, rg, "tool check")
             update_token(mint, tools_passed=True)
         if _whitelisted_dev(mint, chk):              # a whitelisted dev's coin skips the model review
             update_token(mint, status="kept", reason="whitelisted dev - tools passed, model review skipped")

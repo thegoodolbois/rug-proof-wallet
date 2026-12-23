@@ -31,6 +31,7 @@ OPPOSITE = {"not_rug_devs": "rug_devs", "rug_devs": "not_rug_devs", "trusted_wal
 NUMBERS = {"small_bag_usd": ("Small bag: a rug-dev bag under this many $ counts as a scam link", 18.0),
            "big_bag_usd": ("Big bag: this many $ or more counts as long-term money (a plus)", 10000.0),
            "small_holders_to_ditch": ("Ditch when this many top holders carry small rug-dev bags", 3),
+           "rugger_min_pct": ("Likely rugger: a top holder with this % or more who MADE SOL on a rug coin = ditch", 0.4),
            "trusted_min_usd": ("Good coin: hold at least this many $ of a $100k+ coin to not be flagged", 100.0)}
 _lock = threading.RLock()
 
@@ -146,6 +147,31 @@ def run_scam_links(c):
     trusted = [h for h, _b in holds if T.trusted_coin(allbags[h["owner"]], mc_all)]
     holds = [(h, b) for h, b in holds if h not in trusted]
     holds, victims = T.pnl_filter(holds)
+    # likely rugger: a top holder (rugger_min_pct+ of supply) who MADE SOL on a dead rug-dev coin = ditch on its own
+    rmin = float(r["rugger_min_pct"])
+    extra = []
+    for h in hs_all:
+        if h in hs or T.holder_pct(h, c) < rmin:
+            continue
+        bags = T._wallet_bags(h["owner"])
+        allbags[h["owner"]] = bags
+        bad = {m: a for m, a in bags.items() if m in rug_mints and m != c["mint"]}
+        if bad:
+            extra.append((h, bad))
+    if extra:
+        mc2 = T._mcaps({m for _h, b in extra for m in b})
+        extra = [(h, {m: a for m, a in b.items() if mc2.get(m, 0) < cap}) for h, b in extra]
+        extra = [(h, b) for h, b in extra if b]
+        mcx = T._mcaps({m for h, _b in extra for m, a in allbags[h["owner"]].items() if a and m not in T.NOT_COINS})
+        extra = [(h, b) for h, b in extra if not T.trusted_coin(allbags[h["owner"]], mcx)]
+        extra, _v2 = T.pnl_filter(extra) if extra else ([], [])
+    ruggers = []
+    for h, _b in holds + extra:
+        if T.holder_pct(h, c) < rmin:
+            continue
+        won = [(m, p) for m, p in (h.get("_pnl") or {}).items() if p is not None and p > 0]
+        if won:
+            ruggers.append((h, won[0][0], won[0][1]))
     small, big, mid = [], [], []
     for h, b in holds:
         usd = sum(amt * px.get(m, 0) for m, amt in b.items())
@@ -171,6 +197,14 @@ def run_scam_links(c):
     if big:
         lines.append("  ✅ %d top holder%s hold $%s+ of older coins - built up over time, a good sign." % (
             len(big), "" if len(big) == 1 else "s", "{:,.0f}".format(big_usd)))
+    if ruggers:
+        _RUGGERS[c["mint"]] = "%d likely rugger%s among the top holders (hold %s%%+ and made SOL on a rug coin): %s" % (
+            len(ruggers), "" if len(ruggers) == 1 else "s", "{:g}".format(rmin),
+            ", ".join("%s %.2f%% (+%.3f SOL on %s)" % (T.short(h["owner"]), T.holder_pct(h, c), p, T.short(m))
+                      for h, m, p in ruggers[:6]))
+        lines.append("  ⛔ " + _RUGGERS[c["mint"]])
+    else:
+        _RUGGERS.pop(c["mint"], None)
     lines.append("  ⚠ Scam-linked wallets near the top - tiny bags of rug-dev coins, be careful." if devs or len(small) >= need
                  else "  No strong scam links among the top holders.")
     return "\n".join(lines)
@@ -187,6 +221,14 @@ def fix_check(chk):
     elif dev in r["rug_devs"]:
         chk = dict(chk, blocked=True, reason="this dev is on your blocklist")
     return chk
+
+
+_RUGGERS = {}                                            # mint -> "likely rugger" reason from its last scam-link check
+
+
+def likely_ruggers(mint):
+    """-> the likely-rugger reason for this coin's last check, or "" (a top holder that made SOL on a rug coin)."""
+    return _RUGGERS.get(mint, "")
 
 
 def extra_hard(chk):

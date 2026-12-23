@@ -28,6 +28,7 @@ and if the checks call it a rug it **sells it right away** (99% or 100%, your ch
      - a holder that also holds **at least $100 of a coin worth $100k+ market cap** is never flagged (stablecoins and SOL don't count; the $100 is changeable in the rules window);
      - every ditch report shows the holder's SOL profit or loss on each rug coin they hold (needs a Helius key);
      - a holder that **lost SOL** on the rug coin was a victim, not the rugger (this one needs a Helius key);
+     - a top holder with **0.4%+ of the supply who MADE SOL on a rug coin** is a likely rugger - the coin is ditched (needs a Helius key; the 0.4% is changeable);
    - self-owned token accounts hiding a big part of the supply.
 3. **Model review (minutes).** If the tool check passes, three reviewer "seats" (holders, rug history, money flow) vote
    BUY or SKIP. Each seat asks two small local models that check each other.
