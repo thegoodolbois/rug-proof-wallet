@@ -1,0 +1,6 @@
+# your wallet key, settings, rules and history - never commit these
+data/
+*.key
+__pycache__/
+*.pyc
+.venv/
