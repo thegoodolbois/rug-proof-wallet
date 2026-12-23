@@ -427,16 +427,27 @@ def pnl_filter(holds):
 def holder_pct(h, c):
     sup = c.get("supply") or 0
     return (h.get("amount") or 0) / sup * 100 if sup else 100.0     # unknown supply -> counts (safe side)
-NOT_COINS = {"So11111111111111111111111111111111111111112", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-             "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY3D4CZjhP2e1Nyb"}
+NOT_COINS = {"So11111111111111111111111111111111111111112",     # wrapped SOL
+             "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",     # USDC
+             "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",     # USDT
+             "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY3D4CZjhP2e1Nyb",
+             "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",     # PYUSD
+             "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",      # USD1
+             "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA"}      # USDS
+TRUSTED_MIN_USD = 100.0      # a good coin only earns trust when the wallet holds at least this many $ of it
 
 
 def trusted_coin(bags, mc=None):
-    """-> (mint, market cap) of a coin at TRUSTED_COIN_MC+ in this wallet's bags, or None."""
+    """-> (mint, market cap, $ held) of a TRUSTED_COIN_MC+ coin the wallet holds at least TRUSTED_MIN_USD of, or None.
+    Stablecoins and SOL never count; an empty or tiny bag (say $8 of a big coin) is no skin in the game."""
     ms = {m for m, a in bags.items() if a and m not in NOT_COINS}
     mc = mc if mc is not None else _mcaps(ms)
-    best = max(((m, mc.get(m, 0)) for m in ms), key=lambda x: x[1], default=None)
-    return best if best and best[1] >= TRUSTED_COIN_MC else None
+    big = [m for m in ms if mc.get(m, 0) >= TRUSTED_COIN_MC]
+    if not big:
+        return None
+    px = _usd_prices(big)
+    ok = [(m, mc[m], bags[m] * px.get(m, 0)) for m in big if bags[m] * px.get(m, 0) >= TRUSTED_MIN_USD]
+    return max(ok, key=lambda x: x[1]) if ok else None
 
 
 def _mcaps(mints):

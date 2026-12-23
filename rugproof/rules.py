@@ -30,7 +30,8 @@ OPPOSITE = {"not_rug_devs": "rug_devs", "rug_devs": "not_rug_devs", "trusted_wal
             "flagged_wallets": "trusted_wallets"}
 NUMBERS = {"small_bag_usd": ("Small bag: a rug-dev bag under this many $ counts as a scam link", 18.0),
            "big_bag_usd": ("Big bag: this many $ or more counts as long-term money (a plus)", 10000.0),
-           "small_holders_to_ditch": ("Ditch when this many top holders carry small rug-dev bags", 3)}
+           "small_holders_to_ditch": ("Ditch when this many top holders carry small rug-dev bags", 3),
+           "trusted_min_usd": ("Good coin: hold at least this many $ of a $100k+ coin to not be flagged", 100.0)}
 _lock = threading.RLock()
 
 
@@ -114,6 +115,7 @@ def apply():
         T.RUNNERS["scam_links"] = run_scam_links
     r = load()
     T.SMALL_BAG_USD, T.BIG_BAG_USD = float(r["small_bag_usd"]), float(r["big_bag_usd"])
+    T.TRUSTED_MIN_USD = float(r["trusted_min_usd"])
 
 
 def run_scam_links(c):

@@ -25,7 +25,8 @@ and if the checks call it a rug it **sells it right away** (99% or 100%, your ch
    - **3+ top holders carry small bags of coins made by rug devs**, with fair-play rules:
      - holders under **0.6%** of the supply can't dump the chart, so they're marked "sus" but never counted;
      - a rug-dev coin only counts if it really died (**market cap under $5k**);
-     - a holder that also holds **any coin worth $100k+ market cap** is never flagged;
+     - a holder that also holds **at least $100 of a coin worth $100k+ market cap** is never flagged (stablecoins and SOL don't count; the $100 is changeable in the rules window);
+     - every ditch report shows the holder's SOL profit or loss on each rug coin they hold (needs a Helius key);
      - a holder that **lost SOL** on the rug coin was a victim, not the rugger (this one needs a Helius key);
    - self-owned token accounts hiding a big part of the supply.
 3. **Model review (minutes).** If the tool check passes, three reviewer "seats" (holders, rug history, money flow) vote

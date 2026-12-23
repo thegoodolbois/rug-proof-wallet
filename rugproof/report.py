@@ -67,7 +67,8 @@ def holder_detail(chk):
         bad, tc = got.get(h["owner"], ({}, None))
         all_bad |= set(bad)
         holders.append({"wallet": h["owner"], "amount": h["amount"], "pct": (h["amount"] / sup * 100) if sup else None,
-                        "trusted_coin": {"mint": tc[0], "mc": tc[1]} if tc else None,
+                        "trusted_coin": {"mint": tc[0], "mc": tc[1], "usd": tc[2] if len(tc) > 2 else None,
+                                         "min_usd": float(getattr(T, "TRUSTED_MIN_USD", 100))} if tc else None,
                         "is_blocked_dev": h["owner"] in rows,
                         "blocked_dev_reason": (rows.get(h["owner"]) or {}).get("reason", ""),
                         "blocked_dev_coin": (rows.get(h["owner"]) or {}).get("sample_mint") or "",
@@ -77,14 +78,12 @@ def holder_detail(chk):
         if h.get("trusted_coin"):
             h["trusted_coin"]["ticker"] = (info.get(h["trusted_coin"]["mint"]) or {}).get("ticker", "")
     def pnl(h):                                      # PnL per holder, all at the same time
-        could = (h.get("pct") is None or h["pct"] >= float(getattr(T, "MIN_DUMP_PCT", 0.6))) and not h.get("trusted_coin")
-        if could and hasattr(T, "rug_coin_pnl"):
+        if hasattr(T, "rug_coin_pnl"):               # PnL shown for EVERY rug coin a holder has
             looked = []
-            for c in [c for c in h["rug_coins"] if c["counts"]][:int(getattr(T, "PNL_MAX_COINS", 8))]:
+            for c in h["rug_coins"][:int(getattr(T, "PNL_MAX_COINS", 8))]:
                 c["pnl"] = T.rug_coin_pnl(h["wallet"], c["mint"])
-                looked.append(c["pnl"])
-                if c["pnl"] is None or c["pnl"] >= 0:
-                    break
+                if c["counts"]:
+                    looked.append(c["pnl"])
             h["victim"] = bool(looked) and all(x is not None and x < 0 for x in looked)
     for h in holders:
         coins, usd = [], 0.0
@@ -490,8 +489,10 @@ def show(path):
                 w("\n")
         if h.get("trusted_coin"):
             tcn = h["trusted_coin"]
-            w("   ✅ Not flagged - also holds %s at $%s market cap ($100k+ coin rule)" % (
-                ("$" + tcn["ticker"]) if tcn.get("ticker") else _short(tcn["mint"]), "{:,.0f}".format(tcn["mc"])), "green")
+            w("   ✅ Not flagged - holds %s%s of %s at $%s market cap (good-coin rule: $100k+ coin, $%d+ held)" % (
+                "$" if tcn.get("usd") is not None else "", "{:,.0f}".format(tcn["usd"]) if tcn.get("usd") is not None else "some",
+                ("$" + tcn["ticker"]) if tcn.get("ticker") else _short(tcn["mint"]), "{:,.0f}".format(tcn["mc"]),
+                int(tcn.get("min_usd") or 100)), "green")
             ca_btns(tcn["mint"])
             w("\n")
         if h.get("rug_coins"):
