@@ -1,8 +1,13 @@
 """python -m rugproof                  the window (the watcher runs while it's open)
-   python -m rugproof --check <mint>   run the tool check on one coin and print it (no wallet needed, nothing is sold)"""
+   python -m rugproof --check <mint>   run the tool check on one coin and print it (no wallet needed, nothing is sold)
+   python -m rugproof --self-check     the "Check a coin" window: check any coin BEFORE you buy (no wallet needed)"""
 import sys
 
-if "--check" in sys.argv:
+if "--self-check" in sys.argv:
+    from . import rules, self_check
+    rules.apply()
+    self_check.window()
+elif "--check" in sys.argv:
     from . import council, rules, token_check
     rules.apply()
     mint = sys.argv[sys.argv.index("--check") + 1]

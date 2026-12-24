@@ -672,6 +672,8 @@ def window():
     ttk.Combobox(bar, textvariable=pct_v, values=["99", "100"], width=5, state="readonly").pack(side="left", padx=6)
     pct_v.trace_add("write", set_pct)
     tk.Label(bar, text="% right away, wherever the price is (red included)", fg=DIM, bg=BG).pack(side="left")
+    tk.Button(bar, text="🔎 Check a coin", relief="flat", bg=CARD, fg=FG, cursor="hand2", padx=10,
+              command=lambda: __import__("rugproof.self_check", fromlist=["window"]).window(root)).pack(side="right", padx=(6, 0))
     tk.Button(bar, text="Check coins already held", command=check_existing, relief="flat", bg=CARD, fg=FG,
               cursor="hand2", padx=10).pack(side="right")
     tk.Button(bar, text="⏭ Skip all reviews", relief="flat", bg=CARD, fg=FG, cursor="hand2", padx=10,

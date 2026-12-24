@@ -94,6 +94,25 @@ ollama pull gemma3:1b && ollama pull qwen2.5-coder:1.5b
 
 ---
 
+## 🔎 Check a coin before you buy it
+
+You don't have to buy a coin to find out what the app thinks of it. Open the **Check a coin** window and paste a coin
+address, or any link or message with one in it (pump.fun, DEX Screener, a Telegram post...):
+
+- **Windows:** double-click `check_a_coin_windows.bat`, or press **🔎 Check a coin** in the main window.
+- **macOS / Linux:** `./check_a_coin.sh`
+- **Any OS:** `python -m rugproof --self-check`. For text output only, use `python -m rugproof --check <coin address>`.
+
+It runs the **same checks, in the same order**, as after a real buy:
+1. your blocklist and flagged wallets;
+2. the tool check;
+3. likely ruggers;
+4. the local model review, if you tick that box.
+
+It then tells you whether the app would **sell** the coin or **keep** it.
+
+Nothing is bought or sold. No wallet or key is needed.
+
 ## First run
 
 1. The app asks for the **private key of the wallet to protect**. Paste it as base58 text, or as the `[..]` number array
